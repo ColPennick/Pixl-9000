@@ -1,0 +1,1 @@
+"""Querschnittliche Grundlagen ohne Fachlogik."""

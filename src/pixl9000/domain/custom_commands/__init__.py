@@ -1,0 +1,1 @@
+"""Regeln für benutzerdefinierte Befehle."""

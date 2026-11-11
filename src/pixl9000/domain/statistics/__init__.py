@@ -1,0 +1,1 @@
+"""Serverstatistiken als Sprachkanal-Zähler."""

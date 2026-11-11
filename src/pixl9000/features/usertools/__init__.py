@@ -1,0 +1,1 @@
+"""Usertools: /avatar und /choose."""

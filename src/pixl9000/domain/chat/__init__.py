@@ -1,0 +1,1 @@
+"""Domainlogik für KI-Antworten."""
