@@ -5,6 +5,25 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from pixl9000.domain.chat.guide import select_guide
+
+
+def guide_query(prompt: str, history: Sequence[Mapping[str, str]]) -> str:
+    """Die aktuelle Frage plus letzte Nutzerfrage, damit Folgefragen Abschnitte finden."""
+    previous = next((item["content"] for item in reversed(history) if item["role"] == "user"), "")
+
+    return f"{previous} {prompt}".strip()
+
+
+def system_prompt_for(query: str, system_prompt: str, bot_guide: str) -> str:
+    """Hängt nur die Abschnitte der Befehlsreferenz an, deren Stichworte vorkommen."""
+    guide = select_guide(bot_guide, query) if bot_guide else ""
+
+    if not guide:
+        return system_prompt
+
+    return f"{system_prompt}\n\n{guide}"
+
 
 def should_answer(content: str, command: str, *, mentioned: bool) -> bool:
     return mentioned or content.lower().startswith(command.lower())

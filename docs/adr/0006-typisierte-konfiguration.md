@@ -16,7 +16,7 @@ Die alte `bot.py` las `config.json` und Umgebungswerte an vielen Stellen. Fehlen
 
 ## Entscheidung
 
-Option 3. `core/settings.py` enthält die frozen Dataclass `Settings`. `load_settings()` führt die Prüfung durch. Pflichtfelder sind `discord_token`, `lm_studio_url` und `model`. Der Token kommt aus der Umgebungsvariable `DISCORD_TOKEN` und hat Vorrang vor `config.json`. Der Zeitzonenschlüssel `timezone` ist standardmäßig `Europe/Berlin`.
+Option 3. `core/settings.py` enthält die frozen Dataclass `Settings`. `load_settings()` führt die Prüfung durch. Pflichtfelder sind `discord_token`, `lm_studio_url` und `model`. Der Token kommt aus der Datei `.env` (Schlüssel `DISCORD_TOKEN`) und hat Vorrang vor `config.json`. Der Zeitzonenschlüssel `timezone` ist standardmäßig `Europe/Berlin`.
 
 Pfade kommen aus `core/paths.py`. Die Umgebungsvariable `PIXL_BASE_DIR` überschreibt den Standard. Es gibt keine festen Benutzerpfade.
 

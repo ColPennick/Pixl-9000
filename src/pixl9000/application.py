@@ -12,10 +12,15 @@ from discord.ext import commands
 
 from pixl9000.core.errors import ConfigError, PersistenceError
 from pixl9000.core.logging import setup_logging
-from pixl9000.core.settings import Settings, load_settings
+from pixl9000.core.paths import base_dir, bundled_dir
+from pixl9000.core.settings import CONFIG_FILE_NAME, Settings, load_settings
 from pixl9000.core.time import utc_now
 from pixl9000.infrastructure.discord.internal_actions import InternalActionTracker
 from pixl9000.infrastructure.discord.responses import respond
+from pixl9000.infrastructure.persistence.config_file import (
+    read_config_value,
+    write_config_value,
+)
 from pixl9000.infrastructure.persistence.document_store import DocumentStore
 from pixl9000.infrastructure.persistence.feature_stores import (
     FeatureStores,
@@ -75,7 +80,7 @@ class PixlBot(commands.Bot):
         self.moderation_store = ModerationStore(moderation_repository(settings.data_dir))
         self.bot_data_store = DocumentStore(bot_data_repository(settings.data_dir))
         self.stores: FeatureStores = load_feature_stores(settings.data_dir)
-        self.text_resources: TextResources = load_text_resources(settings.data_dir)
+        self.text_resources: TextResources = load_text_resources(settings.data_dir, bundled_dir())
         self.internal_actions = InternalActionTracker()
         self.bulk_delete_message_ids: set[int] = set()
         self.tree.error(self._on_app_command_error)
@@ -121,12 +126,40 @@ class PixlBot(commands.Bot):
             pass
 
 
+def _is_server_id(value: object) -> bool:
+    text = str(value or "").strip()
+    return text.isdigit() and int(text) > 0
+
+
+def ensure_discord_server_id() -> None:
+    path = base_dir() / CONFIG_FILE_NAME
+
+    if not path.is_file() or not sys.stdin or not sys.stdin.isatty():
+        return
+
+    if _is_server_id(read_config_value(path, "discord_server_id")):
+        return
+
+    print("Die Server-ID fehlt in config.json.")
+    print("Discord: Entwicklermodus aktivieren, dann Rechtsklick auf den Server > Server-ID kopieren.")
+
+    while True:
+        answer = input("Server-ID eingeben: ").strip()
+        if _is_server_id(answer):
+            break
+        print("Bitte nur die Zahl eingeben.")
+
+    write_config_value(path, "discord_server_id", int(answer))
+    print("Server-ID gespeichert.")
+
+
 def run() -> None:
     setup_logging()
 
     try:
+        ensure_discord_server_id()
         settings = load_settings()
-    except ConfigError as error:
+    except (ConfigError, PersistenceError) as error:
         sys.exit(f"Konfigurationsfehler:\n{error}")
 
     try:

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import logging
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 import discord
@@ -19,6 +21,8 @@ from pixl9000.infrastructure.discord.modlog import make_modlog_embed
 
 if TYPE_CHECKING:
     from pixl9000.application import PixlBot
+
+log = logging.getLogger("pixl9000.serverlog")
 
 
 class ModerationEventsCog(commands.Cog, name="ModerationEvents"):
@@ -55,6 +59,8 @@ class ModerationEventsCog(commands.Cog, name="ModerationEvents"):
 
     @commands.Cog.listener()
     async def on_member_join(self, member: discord.Member) -> None:
+        log.info("Mitglied beigetreten: %s (%s)", member, member.id)
+
         embed = make_embed("📥 Mitglied beigetreten", member.mention, "success", member)
 
         embed.add_field(name="Benutzer", value=f"{member}\n`{member.id}`", inline=False)
@@ -69,6 +75,7 @@ class ModerationEventsCog(commands.Cog, name="ModerationEvents"):
 
     @commands.Cog.listener()
     async def on_member_remove(self, member: discord.Member) -> None:
+        log.info("Mitglied verlassen (aus Cache): %s (%s)", member, member.id)
         await asyncio.sleep(1)
 
         kick_entry = await find_recent_audit_entry(
@@ -214,6 +221,8 @@ class ModerationEventsCog(commands.Cog, name="ModerationEvents"):
         before: discord.VoiceState,
         after: discord.VoiceState,
     ) -> None:
+        log.info("Voice-Zustand von %s geändert.", member)
+
         if before.channel == after.channel:
             changes: list[str] = []
 
@@ -414,6 +423,207 @@ class ModerationEventsCog(commands.Cog, name="ModerationEvents"):
         embed.add_field(name="Rolle", value=after.mention)
 
         await send_serverlog(self.bot, after.guild, embed)
+
+    @commands.Cog.listener()
+    async def on_raw_member_remove(self, payload: discord.RawMemberRemoveEvent) -> None:
+        if isinstance(payload.user, discord.Member):
+            return
+
+        guild = self.bot.get_guild(payload.guild_id)
+
+        if guild is None:
+            return
+
+        embed = make_embed("📤 Mitglied verlassen", f"<@{payload.user.id}>", "danger", payload.user)
+        embed.add_field(name="Benutzer", value=f"{payload.user}\n`{payload.user.id}`", inline=False)
+        embed.add_field(
+            name="Hinweis",
+            value="Nicht im Cache: ohne Rollen und ohne Audit-Prüfung.",
+            inline=False,
+        )
+
+        await send_serverlog(self.bot, guild, embed)
+
+    @commands.Cog.listener()
+    async def on_raw_message_delete(self, payload: discord.RawMessageDeleteEvent) -> None:
+        if payload.cached_message is not None or payload.guild_id is None:
+            return
+
+        if payload.message_id in self.bot.bulk_delete_message_ids:
+            self.bot.bulk_delete_message_ids.discard(payload.message_id)
+            return
+
+        guild = self.bot.get_guild(payload.guild_id)
+        serverlog = get_serverlog_channel(self.bot, guild) if guild else None
+
+        if guild is None or (serverlog is not None and serverlog.id == payload.channel_id):
+            return
+
+        embed = make_embed(
+            "🗑️ Nachricht gelöscht",
+            f"Nachricht in <#{payload.channel_id}> wurde gelöscht.",
+            "danger",
+        )
+        embed.add_field(
+            name="Hinweis",
+            value=f"Nicht im Cache: ohne Inhalt und Autor. ID: `{payload.message_id}`",
+            inline=False,
+        )
+
+        await send_serverlog(self.bot, guild, embed)
+
+    @commands.Cog.listener()
+    async def on_raw_bulk_message_delete(self, payload: discord.RawBulkMessageDeleteEvent) -> None:
+        own_purge = payload.message_ids <= self.bot.bulk_delete_message_ids
+        self.bot.bulk_delete_message_ids.difference_update(payload.message_ids)
+
+        if own_purge or payload.guild_id is None:
+            return
+
+        guild = self.bot.get_guild(payload.guild_id)
+
+        if guild is None:
+            return
+
+        embed = make_embed(
+            "🗑️ Massenlöschung",
+            f"{len(payload.message_ids)} Nachrichten in <#{payload.channel_id}> wurden gelöscht.",
+            "danger",
+        )
+
+        await send_serverlog(self.bot, guild, embed)
+
+    @commands.Cog.listener()
+    async def on_guild_update(self, before: discord.Guild, after: discord.Guild) -> None:
+        changes: list[str] = []
+
+        if before.name != after.name:
+            changes.append(f"**Name:** `{before.name}` → `{after.name}`")
+
+        if before.icon != after.icon:
+            changes.append("**Server-Icon wurde geändert.**")
+
+        if before.owner_id != after.owner_id:
+            changes.append(f"**Eigentümer:** `{before.owner_id}` → `{after.owner_id}`")
+
+        if not changes:
+            return
+
+        embed = make_embed("🏷️ Server geändert", "\n".join(changes), "warning")
+
+        await send_serverlog(self.bot, after, embed)
+
+    async def _send_invite_log(
+        self,
+        title: str,
+        invite: discord.Invite,
+        color: str,
+        actor: discord.abc.User | None = None,
+    ) -> None:
+        if not isinstance(invite.guild, discord.Guild):
+            return
+
+        embed = make_embed(title, f"`discord.gg/{invite.code}`", color, actor)
+        embed.add_field(name="Kanal", value=f"#{getattr(invite.channel, 'name', 'unbekannt')}")
+
+        await send_serverlog(self.bot, invite.guild, embed)
+
+    @commands.Cog.listener()
+    async def on_invite_create(self, invite: discord.Invite) -> None:
+        await self._send_invite_log("🔗 Einladung erstellt", invite, "success", invite.inviter)
+
+    @commands.Cog.listener()
+    async def on_invite_delete(self, invite: discord.Invite) -> None:
+        await self._send_invite_log("🔗 Einladung gelöscht", invite, "danger")
+
+    @commands.Cog.listener()
+    async def on_thread_create(self, thread: discord.Thread) -> None:
+        embed = make_embed("🧵 Thread erstellt", f"{thread.mention} wurde erstellt.", "success")
+        embed.add_field(name="Übergeordneter Kanal", value=f"<#{thread.parent_id}>")
+
+        await send_serverlog(self.bot, thread.guild, embed)
+
+    @commands.Cog.listener()
+    async def on_thread_delete(self, thread: discord.Thread) -> None:
+        embed = make_embed("🧵 Thread gelöscht", f"**{thread.name}** wurde gelöscht.", "danger")
+
+        await send_serverlog(self.bot, thread.guild, embed)
+
+    @commands.Cog.listener()
+    async def on_scheduled_event_create(self, event: discord.ScheduledEvent) -> None:
+        embed = make_embed("📅 Event erstellt", f"**{event.name}**", "success")
+        embed.add_field(name="Start", value=discord.utils.format_dt(event.start_time, style="F"))
+
+        await send_serverlog(self.bot, event.guild, embed)
+
+    @commands.Cog.listener()
+    async def on_scheduled_event_update(
+        self,
+        before: discord.ScheduledEvent,
+        after: discord.ScheduledEvent,
+    ) -> None:
+        changes: list[str] = []
+
+        if before.name != after.name:
+            changes.append(f"**Name:** `{before.name}` → `{after.name}`")
+
+        if before.start_time != after.start_time:
+            changes.append(
+                f"**Start:** {discord.utils.format_dt(before.start_time, style='F')} "
+                f"→ {discord.utils.format_dt(after.start_time, style='F')}"
+            )
+
+        if before.status != after.status:
+            changes.append(f"**Status:** {before.status.name} → {after.status.name}")
+
+        if not changes:
+            return
+
+        embed = make_embed("📅 Event geändert", "\n".join(changes), "warning")
+
+        await send_serverlog(self.bot, after.guild, embed)
+
+    @commands.Cog.listener()
+    async def on_scheduled_event_delete(self, event: discord.ScheduledEvent) -> None:
+        embed = make_embed("📅 Event gelöscht", f"**{event.name}**", "danger")
+
+        await send_serverlog(self.bot, event.guild, embed)
+
+    @commands.Cog.listener()
+    async def on_guild_emojis_update(
+        self,
+        guild: discord.Guild,
+        before: Sequence[discord.Emoji],
+        after: Sequence[discord.Emoji],
+    ) -> None:
+        before_ids = {emoji.id for emoji in before}
+        after_ids = {emoji.id for emoji in after}
+
+        added = [str(emoji) for emoji in after if emoji.id not in before_ids]
+        removed = [f":{emoji.name}:" for emoji in before if emoji.id not in after_ids]
+
+        if not added and not removed:
+            return
+
+        embed = make_embed("😀 Emojis geändert", None, "warning")
+
+        if added:
+            embed.add_field(name="➕ Hinzugefügt", value=" ".join(added), inline=False)
+
+        if removed:
+            embed.add_field(name="➖ Entfernt", value=" ".join(removed), inline=False)
+
+        await send_serverlog(self.bot, guild, embed)
+
+    @commands.Cog.listener()
+    async def on_webhooks_update(self, channel: discord.abc.GuildChannel) -> None:
+        embed = make_embed(
+            "🪝 Webhooks geändert",
+            f"In {channel.mention} wurden Webhooks geändert.",
+            "warning",
+        )
+
+        await send_serverlog(self.bot, channel.guild, embed)
 
 
 async def setup(bot: PixlBot) -> None:

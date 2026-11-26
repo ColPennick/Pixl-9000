@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+import shutil
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,6 +11,8 @@ from typing import Any
 
 from pixl9000.core.errors import PersistenceError
 from pixl9000.infrastructure.persistence.json_store import read_json, write_json_atomic
+
+log = logging.getLogger("pixl9000")
 
 WELCOME_DEFAULTS: dict[str, Any] = {
     "enabled": False,
@@ -95,30 +99,52 @@ def bot_data_repository(data_dir: Path) -> JsonDocumentRepository:
     )
 
 
-def read_required_text(path: Path) -> str:
-    if not path.exists():
-        raise PersistenceError(f"Erforderliche Datei nicht gefunden:\n{path}")
+TEXT_RESOURCE_FILES = (
+    "system_prompt.txt",
+    "offline_replies.txt",
+    "empty_prompt_replies.txt",
+    "bot_guide.txt",
+)
 
+
+def read_text_file(path: Path) -> str:
     try:
-        content = path.read_text(encoding="utf-8").strip()
-    except OSError as error:
-        raise PersistenceError(
-            f"Datei konnte nicht gelesen werden:\n{path}\n{error}"
-        ) from error
-
-    if not content:
-        raise PersistenceError(f"Die Datei ist leer:\n{path}")
-
-    return content
+        return path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
 
 
-def read_reply_list(path: Path) -> list[str]:
-    replies = [line.strip() for line in read_required_text(path).splitlines() if line.strip()]
+def seed_text_resources(data_dir: Path, defaults_dir: Path) -> None:
+    for name in TEXT_RESOURCE_FILES:
+        target = data_dir / name
+        source = defaults_dir / name
 
-    if not replies:
-        raise PersistenceError(f"Die Datei enthält keine Antworten:\n{path}")
+        if target.exists() or not source.is_file():
+            continue
 
-    return replies
+        try:
+            shutil.copyfile(source, target)
+        except OSError as error:
+            log.warning("Standarddatei %s konnte nicht angelegt werden: %s", name, error)
+
+
+def text_with_default(name: str, data_dir: Path, defaults_dir: Path) -> str:
+    text = read_text_file(data_dir / name)
+
+    if text:
+        return text
+
+    log.warning("%s fehlt oder ist leer, der eingebettete Standardtext wird verwendet.", name)
+    text = read_text_file(defaults_dir / name)
+
+    if not text:
+        raise PersistenceError(f"Kein Standardtext für {name} vorhanden.")
+
+    return text
+
+
+def reply_lines(text: str) -> list[str]:
+    return [line.strip() for line in text.splitlines() if line.strip()]
 
 
 @dataclass(frozen=True)
@@ -126,12 +152,19 @@ class TextResources:
     system_prompt: str
     offline_replies: list[str]
     empty_prompt_replies: list[str]
+    bot_guide: str
 
 
-def load_text_resources(data_dir: Path) -> TextResources:
-    """Lädt alle Textdateien für KI-Antworten; fehlt eine, wird der Start abgebrochen."""
+def load_text_resources(data_dir: Path, defaults_dir: Path) -> TextResources:
+    """Lädt die Textdateien; fehlende oder leere Dateien ersetzen die eingebetteten Standardwerte."""
+    seed_text_resources(data_dir, defaults_dir)
+
+    def load(name: str) -> str:
+        return text_with_default(name, data_dir, defaults_dir)
+
     return TextResources(
-        system_prompt=read_required_text(data_dir / "system_prompt.txt"),
-        offline_replies=read_reply_list(data_dir / "offline_replies.txt"),
-        empty_prompt_replies=read_reply_list(data_dir / "empty_prompt_replies.txt"),
+        system_prompt=load("system_prompt.txt"),
+        offline_replies=reply_lines(load("offline_replies.txt")),
+        empty_prompt_replies=reply_lines(load("empty_prompt_replies.txt")),
+        bot_guide=load("bot_guide.txt"),
     )

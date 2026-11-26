@@ -8,6 +8,7 @@ def _write_text_resources(tmp_path):
     (tmp_path / "system_prompt.txt").write_text("Du bist Pixl-9000.", encoding="utf-8")
     (tmp_path / "offline_replies.txt").write_text("Ich bin gerade offline.\n", encoding="utf-8")
     (tmp_path / "empty_prompt_replies.txt").write_text("Was soll ich sagen?\n", encoding="utf-8")
+    (tmp_path / "bot_guide.txt").write_text("PIXL-9000 BEFEHLE\n", encoding="utf-8")
 
 
 def _settings(tmp_path):

@@ -80,23 +80,9 @@ Die übrigen Intents (Server, Nachrichten, Sprachkanäle, Bans, Auto-Moderation)
 Das Token ist das Passwort des Bots. Wer es kennt, kann den Bot steuern.
 
 1. Öffne im Developer Portal **Bot** und klicke auf **Reset Token**. Bestätige die Abfrage und kopiere das Token. Discord zeigt es danach nur einmal an.
-2. Trage das Token in die Datei `.env` ein, die neben `config.json` liegt. Eine Zeile genügt: `DISCORD_TOKEN=DEIN_BOT_TOKEN`. Die `.env` gehört nicht ins Repository. Alternativ setzt du die Umgebungsvariable `DISCORD_TOKEN`, wie unten beschrieben. Sie hat Vorrang vor der `.env`.
+2. Trage das Token in die Datei `.env` ein, die neben `config.json` liegt. Eine Zeile genügt: `DISCORD_TOKEN=DEIN_BOT_TOKEN`. Die `.env` gehört nicht ins Repository.
 
-Dauerhaft für den aktuellen Windows-Benutzer:
-
-```powershell
-[Environment]::SetEnvironmentVariable("DISCORD_TOKEN", "DEIN_BOT_TOKEN", "User")
-```
-
-Nach diesem Befehl ein neues PowerShell-Fenster öffnen, damit die Variable verfügbar ist.
-
-Nur für die aktuelle Sitzung:
-
-```powershell
-$env:DISCORD_TOKEN = "DEIN_BOT_TOKEN"
-```
-
-Die Reihenfolge ist: Umgebungsvariable, dann `.env`, dann `discord_token` in `config.json` (siehe [Konfiguration](#6-konfiguration)). Der Wert in `config.json` bleibt leer, damit die Datei ohne Token ins Repository passt.
+Die Reihenfolge ist: `.env`, dann `discord_token` in `config.json` (siehe [Konfiguration](#6-konfiguration)). Der Wert in `config.json` bleibt leer, damit die Datei ohne Token ins Repository passt.
 
 Hinweise zum Token:
 
@@ -176,10 +162,10 @@ Die Einstellungen stehen in `config.json` im Datenordner. Standardmäßig ist da
 
 | Schlüssel | Standard | Beschreibung |
 |---|---|---|
-| `discord_token` | leer | Bleibt leer. Das Token kommt aus `DISCORD_TOKEN` oder der `.env`. Ein hier eingetragener Wert wird nur als Ausweichlösung genutzt |
+| `discord_token` | leer | Bleibt leer. Das Token kommt aus der `.env` (Schlüssel `DISCORD_TOKEN`). Ein hier eingetragener Wert wird nur als Ausweichlösung genutzt |
 | `lm_studio_url` | – | Pflicht. Chat-Endpunkt, z. B. `http://127.0.0.1:1234/v1/chat/completions` |
 | `model` | – | Pflicht. Modellname exakt wie in LM Studio |
-| `discord_server_id` | `111599488954564608` | Server, auf dem die Slash-Commands synchronisiert werden. Auf die eigene Server-ID setzen |
+| `discord_server_id` | – | Pflicht. Server, auf dem die Slash-Commands synchronisiert werden. Wird beim ersten Start abgefragt, wenn es fehlt |
 | `command` | `!ai` | Präfix für KI-Anfragen |
 | `temperature` | `0.7` | Kreativität der Antworten. Höhere Werte sind abwechslungsreicher |
 | `top_p` | `0.9` | Auswahl der wahrscheinlichsten Wörter. Muss über 0 und höchstens 1 liegen |
@@ -204,9 +190,14 @@ Textdateien im Datenordner:
 
 | Datei | Zweck |
 |---|---|
-| `system_prompt.txt` | Pflicht. Beschreibt Persönlichkeit und Antwortstil von Pixl-9000 |
+| `system_prompt.txt` | Beschreibt Persönlichkeit und Antwortstil von Pixl-9000 |
 | `offline_replies.txt` | Antworten, die bei Fehlern des LLM-Servers zufällig gesendet werden. Eine Antwort pro Zeile |
 | `empty_prompt_replies.txt` | Antworten auf eine leere Anfrage. Eine Antwort pro Zeile |
+| `bot_guide.txt` | Befehlsreferenz für die KI. Abschnitte mit `[Stichworte: ...]` werden nur bei passenden Fragen an den Systemprompt angehängt |
+
+Fehlt eine Textdatei, legt der Bot sie aus den Standardwerten der EXE neu an. Ist sie leer, verwendet er den Standardtext. Der Start bricht deswegen nicht ab.
+
+Die Bedienungsanleitung für Benutzer liegt als eigenständige Seite unter `docs/bedienungsanleitung.html`. Sie enthält eine Suche und kann direkt im Browser geöffnet werden.
 
 ### 7. Starten
 
@@ -230,7 +221,7 @@ Ist LM Studio nicht gestartet, meldet die Konsole, dass der LLM-Server nicht err
 | Meldung oder Symptom | Ursache und Lösung |
 |---|---|
 | `No module named pixl9000` | Paket nicht installiert oder falsche Umgebung. `.venv` aktivieren und `py -m pip install -e .` ausführen |
-| Fehler zu `discord_token` oder fehlenden Einstellungen | Kein Token gefunden. Die Zeile `DISCORD_TOKEN=...` in die `.env` im Basisordner eintragen oder die Umgebungsvariable setzen. Nach dem Setzen der Variable ein neues Terminal öffnen |
+| Fehler zu `discord_token` oder fehlenden Einstellungen | Kein Token gefunden. Die Zeile `DISCORD_TOKEN=...` in die `.env` im Basisordner eintragen. |
 | Hinweis auf ungültiges JSON in `config.json` | Syntaxfehler, meist fehlendes Komma oder falsche Anführungszeichen |
 | Intent-Fehler beim Start | Presence, Server Members oder Message Content im Developer Portal nicht aktiviert |
 | Slash-Commands fehlen | Falsche `discord_server_id`, Bot nicht auf dem Server oder Einladung ohne Scope `applications.commands`. Discord-Oberfläche neu laden (`Strg + R`) |
@@ -556,7 +547,7 @@ Der HTTP-Timeout beträgt standardmäßig 180 Sekunden (`request_timeout`).
 
 ## Sicherheit
 
-- Das Token gehört nur in die `.env` oder in die Umgebungsvariable `DISCORD_TOKEN`, niemals in den Quellcode. Die Umgebungsvariable hat Vorrang vor `.env`, und `.env` hat Vorrang vor `config.json`.
+- Das Token gehört nur in die `.env`, niemals in den Quellcode. `.env` hat Vorrang vor `config.json`.
 - **Wichtig:** `config.json` bleibt im Repository und darf kein Token enthalten. Das Token steht nur in der `.env`, die nicht ins Repository gehört.
 - Ein versehentlich veröffentlichtes Token sofort über **Reset Token** zurücksetzen und den Bot neu starten. Das alte Token ist danach ungültig.
 - Keine `.env`-Dateien mit Zugangsdaten veröffentlichen.
@@ -588,7 +579,7 @@ Die `config.json` dient im Repository als Vorlage. Sie enthält keinen Token. Be
 | Linter ausführen | `py -m ruff check .` |
 | Windows-Programm bauen | `py -m PyInstaller Pixl-9000.spec` |
 
-Für den Build muss PyInstaller installiert sein (`py -m pip install pyinstaller`). Die Datei `Pixl-9000.spec` enthält die Build-Einstellungen und gehört ins Repository. Das Ergebnis liegt unter `dist\Pixl-9000.exe`. Die EXE liest `config.json` und `.env` aus dem Ordner neben der Datei, sofern `PIXL_BASE_DIR` nicht gesetzt ist.
+Für den Build muss PyInstaller installiert sein (`py -m pip install pyinstaller`). Die Datei `Pixl-9000.spec` enthält die Build-Einstellungen und gehört ins Repository. Das Ergebnis liegt unter `dist\Pixl-9000.exe`. Die EXE liest `config.json` und `.env` aus dem Ordner neben der Datei, sofern `PIXL_BASE_DIR` nicht gesetzt ist. Die Textdateien (`system_prompt.txt`, `offline_replies.txt`, `empty_prompt_replies.txt`, `bot_guide.txt`) sind in der EXE enthalten. Fehlen sie im Datenordner, legt der Bot sie beim Start aus diesen Standardwerten an.
 
 Projektstruktur:
 

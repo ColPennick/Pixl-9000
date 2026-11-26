@@ -18,3 +18,13 @@ def base_dir() -> Path:
         return Path(sys.executable).resolve().parent
 
     return Path(__file__).resolve().parents[3]
+
+
+def bundled_dir() -> Path:
+    """Liefert den Ordner mit den in die EXE eingebetteten Standardwerten."""
+    meipass = getattr(sys, "_MEIPASS", None)
+
+    if meipass:
+        return Path(meipass)
+
+    return Path(__file__).resolve().parents[3]

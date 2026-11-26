@@ -1,9 +1,8 @@
-"""Typisierte Einstellungen aus config.json, .env und Umgebungsvariablen."""
+"""Typisierte Einstellungen aus config.json und .env."""
 
 from __future__ import annotations
 
 import json
-import os
 from dataclasses import dataclass
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -13,8 +12,7 @@ from pixl9000.core.paths import base_dir
 
 CONFIG_FILE_NAME = "config.json"
 ENV_FILE_NAME = ".env"
-TOKEN_ENV_VAR = "DISCORD_TOKEN"
-DEFAULT_DISCORD_SERVER_ID = 111599488954564608
+TOKEN_KEY = "DISCORD_TOKEN"
 DEFAULT_TIMEZONE = "Europe/Berlin"
 REQUIRED_SETTINGS = ("discord_token", "lm_studio_url", "model")
 
@@ -43,7 +41,7 @@ def load_settings(data_dir: Path | None = None) -> Settings:
     values = {name: str(config.get(name, "")).strip() for name in REQUIRED_SETTINGS}
 
     dotenv = _read_dotenv(directory / ENV_FILE_NAME)
-    token = os.environ.get(TOKEN_ENV_VAR, "").strip() or dotenv.get(TOKEN_ENV_VAR, "")
+    token = dotenv.get(TOKEN_KEY, "").strip()
     if token:
         values["discord_token"] = token
 
@@ -51,13 +49,13 @@ def load_settings(data_dir: Path | None = None) -> Settings:
     if missing:
         hint = ""
         if "discord_token" in missing:
-            hint = f"\nDen Token trage in die Datei {ENV_FILE_NAME} im selben Ordner ein: {TOKEN_ENV_VAR}=..."
+            hint = f"\nDen Token trage in die Datei {ENV_FILE_NAME} im selben Ordner ein: {TOKEN_KEY}=..."
         raise ConfigError("Folgende Einstellungen fehlen in config.json: " + ", ".join(missing) + hint)
 
     settings = Settings(
         data_dir=directory,
         discord_token=values["discord_token"],
-        discord_server_id=_int(config, "discord_server_id", DEFAULT_DISCORD_SERVER_ID),
+        discord_server_id=_int(config, "discord_server_id", 0),
         lm_studio_url=values["lm_studio_url"],
         model=values["model"],
         command=str(config.get("command", "!ai")).strip(),
@@ -128,6 +126,8 @@ def _int(config: dict, name: str, default: int) -> int:
 
 
 def _validate(settings: Settings) -> None:
+    if settings.discord_server_id <= 0:
+        raise ConfigError("'discord_server_id' fehlt in config.json oder ist ungültig.")
     if not settings.command:
         raise ConfigError("Die Einstellung 'command' darf nicht leer sein.")
     if settings.temperature < 0:

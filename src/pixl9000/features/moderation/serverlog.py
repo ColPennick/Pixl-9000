@@ -46,11 +46,17 @@ def get_serverlog_channel(bot: PixlBot, guild: discord.Guild) -> discord.TextCha
 
 async def send_serverlog(bot: PixlBot, guild: discord.Guild, embed: discord.Embed) -> None:
     if guild.id != bot.settings.discord_server_id:
+        log.warning(
+            "Serverlog-Eintrag verworfen: Server %s ist nicht die konfigurierte Server-ID %s.",
+            guild.id,
+            bot.settings.discord_server_id,
+        )
         return
 
     channel = get_serverlog_channel(bot, guild)
 
     if channel is None:
+        log.warning("Serverlog-Eintrag verworfen: kein gültiger Serverlog-Kanal konfiguriert.")
         return
 
     try:

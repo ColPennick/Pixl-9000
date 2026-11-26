@@ -1,12 +1,13 @@
 # -*- mode: python ; coding: utf-8 -*-
+from PyInstaller.utils.hooks import collect_submodules
 
-
+# Cogs are loaded by string name via load_extension, so PyInstaller cannot detect them.
 a = Analysis(
     ['src/pixl9000/__main__.py'],
     pathex=['src'],
     binaries=[],
-    datas=[],
-    hiddenimports=[],
+    datas=[(name, '.') for name in ('system_prompt.txt', 'offline_replies.txt', 'empty_prompt_replies.txt', 'bot_guide.txt')],
+    hiddenimports=collect_submodules('pixl9000'),
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

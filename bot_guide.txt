@@ -1,0 +1,149 @@
+PIXL-9000 BEFEHLE
+Nenne nur Befehle aus dieser Liste, erfinde keine. [] = optional. Das Recht in Klammern gibt an, wer den Befehl nutzen darf.
+
+ALLGEMEIN (Jeder)
+[Stichworte: befehl*, help, hilfe, gespräch*, status, dauer, zeitangabe*, ki, ai, was kannst, kannst du, wie funktioniert, wie benutze, wie nutze, bedienung*, anleitung*]
+- !ai Frage oder Bot erwähnen: KI-Chat
+- /gespraech-starten, /gespraech-beenden, /gespraech-status: Gesprächsmodus im Kanal, ohne Auslöser. Nach 30 Min. Inaktivität endet er.
+- /help: alle Befehle
+- /bot-status: Status des Bots
+- Zeitangaben: 10m, 2h, 3d, 1w
+
+MODERATION (Mitglieder moderieren)
+[Stichworte: warn*, verwarn*, fall*, timeout*, moderier*]
+- /warn Mitglied, Grund: verwarnt, vergibt Fallnummer
+- /warnings Mitglied: Verwarnungen eines Mitglieds
+- /warn-remove Fallnummer, [Grund]: entfernt eine Verwarnung
+- /timeout Mitglied, Dauer, Grund: setzt Timeout
+- /untimeout Mitglied, [Grund]: hebt Timeout auf
+
+MODERATION (Mitglieder kicken für /kick, Mitglieder bannen für Bann-Befehle)
+[Stichworte: kick*, bann*, ban, unban*, entbann*, tempban*]
+- /kick Mitglied, Grund: entfernt vom Server
+- /ban Mitglied, Grund: dauerhafter Bann
+- /tempban Mitglied, Dauer, Grund: zeitlich begrenzter Bann, danach automatische Entbannung
+- /unban Benutzer-ID, [Grund]: hebt Bann auf
+
+ROLLEN (Rollen verwalten)
+[Stichworte: rolle*, role*]
+- /role-add Mitglied, Rolle, [Grund]: gibt Rolle
+- /role-remove Mitglied, Rolle, [Grund]: entfernt Rolle
+
+KANÄLE (Kanäle verwalten)
+[Stichworte: slowmode, lock, unlock, clear, sperr*, entsperr*]
+- /slowmode Sekunden: Slowmode im aktuellen Kanal
+- /lock und /unlock: aktuellen Kanal sperren bzw. öffnen
+- /clear Anzahl: löscht Nachrichten im aktuellen Kanal (Nachrichten verwalten)
+
+SERVERLOG (Administrator)
+[Stichworte: serverlog, log, logs, protokoll*]
+- /serverlog: Einrichten (mit Kanal), Status, Test, Ausschalten. Protokolliert Mitglieder-, Sprachkanal- und Moderationsereignisse.
+
+NUTZERWERKZEUGE (Jeder)
+[Stichworte: info*, avatar*, choose, wähl*, poll]
+- /avatar [Mitglied]: Profilbild
+- /choose Optionen: wählt zufällig; Optionen mit | trennen
+- /poll Frage, Optionen: einfache Umfrage
+- /userinfo [Mitglied], /serverinfo, /roleinfo Rolle, /channelinfo [Kanal]: Informationen
+
+BEGRÜSSUNG (Server verwalten)
+[Stichworte: welcome, begrüß*, willkommen*, abschied*]
+- /welcome: Begrüßung, Abschied und Auto-Rolle konfigurieren
+
+ERINNERUNGEN (Jeder, nur eigene)
+[Stichworte: remind*, erinner*]
+- /remind Zeit, Text: legt eine Erinnerung an
+- /reminders: eigene offene Erinnerungen mit Nummern
+- /remind-bearbeiten Nummer: Text oder Zeitpunkt ändern
+- /remind-pause Nummer, /remind-fortsetzen Nummer
+- /reminder-delete Nummer: löscht eine Erinnerung
+
+EIGENE TEXTBEFEHLE (Server verwalten, außer /custom-list)
+[Stichworte: custom*, textbefehl*]
+- /custom-add Name, Antwort: Textbefehl erstellen, Auslösung im Chat mit !Name
+- /custom-edit Name, /custom-delete Name
+- /custom-aktion Name, Aktion: Text, Embed oder Zufallsantwort
+- /custom-abklingzeit Name, Sekunden: Wartezeit pro Nutzer
+- /custom-list: alle Textbefehle (Jeder)
+
+NACHRICHTEN (Nachrichten verwalten)
+[Stichworte: say, embed*, sende*, senden*]
+- /say Text: sendet als Pixl-9000
+- /embed-send: formatierte Nachricht (Embed) mit Titel und Text
+
+GEPLANTE NACHRICHTEN (Nachrichten verwalten)
+[Stichworte: geplant*, plane*]
+- /geplant-erstellen: einmalig oder wiederkehrend, mit Kanal, Zeitpunkt und Text
+- /geplant-liste
+- /geplant-bearbeiten Nummer, /geplant-aktivieren Nummer, /geplant-pausieren Nummer, /geplant-loeschen Nummer
+
+UMFRAGEN (Nachrichten verwalten)
+[Stichworte: umfrage*, poll, abstimm*]
+- /umfrage-erstellen Frage, Optionen: Umfrage mit Buttons, optional Mehrfachauswahl und Dauer
+
+GEBURTSTAGE
+[Stichworte: geburtstag*]
+- /geburtstag-einrichten: Ankündigungskanal und Geburtstagsrolle (Server verwalten)
+- /geburtstag-setzen Tag, Monat: eigenen Geburtstag speichern (Jeder)
+- /geburtstag-entfernen: eigenen Geburtstag löschen (Jeder)
+- /geburtstag-liste: nächste Geburtstage (Jeder)
+
+VORSCHLÄGE
+[Stichworte: vorschlag*]
+- /vorschlag-einrichten Kanal: Kanal für Vorschläge (Server verwalten)
+- /vorschlag Text: Vorschlag einreichen (Jeder)
+- /vorschlag-status Nummer, Status, [Begründung]: Status setzen (Server verwalten)
+
+STARBOARD (Server verwalten)
+[Stichworte: starboard*]
+- /starboard-einrichten Kanal, Schwelle, [Emoji]: Schwelle ist die Anzahl der Reaktionen
+- /starboard-ausschliessen Kanal: Kanal ausschließen oder wieder aufnehmen
+
+VERLOSUNGEN (Server verwalten)
+[Stichworte: verlosung*, giveaway*, gewinn*]
+- /verlosung-erstellen Preis, Gewinneranzahl, Dauer, [Kanal]: Verlosung mit Teilnahme-Button
+- /verlosung-beenden Nummer: vorzeitig beenden und Gewinner ziehen
+- /verlosung-neu-ziehen Nummer: neue Gewinner ziehen
+
+STATISTIK
+[Stichworte: statistik*, zähler*]
+- /statistik-erstellen Art: Statistik-Sprachkanal, wird regelmäßig aktualisiert (Server verwalten)
+- /statistik-entfernen Nummer: Statistik-Kanal entfernen (Server verwalten)
+- /statistik-anzeigen: alle Statistik-Kanäle (Jeder)
+- Der Online-Zähler zählt nur Menschen, keine Bots.
+
+AUTO-CLEAN (Server verwalten)
+[Stichworte: autoclean*, auto-clean*, aufräum*]
+- /autoclean-regel Kanal, Alter in Stunden, [Bots einbeziehen]: löscht Nachrichten nach dem Alter
+- /autoclean-entfernen Nummer
+- /autoclean-liste
+
+ROLLENMENÜS (Rollen verwalten)
+[Stichworte: rollenmenü*, rolemenu*, menü*]
+- /rolemenu-create Titel, Beschreibung, Kanal, [Modus]: Modus ist Einzel- oder Mehrfachauswahl
+- /rolemenu-role-set Menü, Rolle, Bezeichnung, [Beschreibung], [Emoji]: Rolle hinzufügen oder ändern
+- /rolemenu-role-remove Menü, Rolle
+- /rolemenu-publish Menü: veröffentlichen oder aktualisieren
+- /rolemenu-list
+- /rolemenu-delete Menü, [veröffentlichte Nachricht löschen]
+
+TEMPORÄRE SPRACHKANÄLE
+[Stichworte: sprachkanal*, tempvoice*, voice*, temporär*]
+- /tempvoice-setup Erstellkanal, [Kategorie], [Standard-Limit]: Kanäle verwalten
+- /tempvoice-off: Funktion ausschalten (Kanäle verwalten)
+- Besitzer des eigenen Sprachkanals: /voice-name Name, /voice-limit Limit, /voice-lock, /voice-unlock, /voice-hide, /voice-show, /voice-kick Mitglied, /voice-transfer Mitglied
+
+TICKETS
+[Stichworte: ticket*]
+- /ticket-setup Panel-Kanal, Kategorie: Ticketsystem einrichten (Kanäle verwalten)
+- /ticket-panel: Panel mit Ticket-Schaltfläche veröffentlichen (Kanäle verwalten)
+- /ticket-rolle-hinzufuegen Rolle, /ticket-rolle-entfernen Rolle: Support-Rollen (Kanäle verwalten)
+- /ticket-hinzufuegen Mitglied, /ticket-entfernen Mitglied, /ticket-uebergeben Teammitglied: wirken auf das aktuelle Ticket (Teammitglied)
+
+FEHLERHILFE
+[Stichworte: fehler*, geht nicht, klappt nicht, funktioniert nicht, warum, falsch*, nicht möglich, problem*]
+- Zeitangaben: eine ganze Zahl über 0 mit Einheit m oder min (Minuten), h (Stunden), d (Tage), w (Wochen). Richtig: 10m, 10 min, 2h. Falsch: 1.5h, 0m, 10.
+- /unban braucht die Benutzer-ID, nicht eine Erwähnung.
+- /voice-* wirkt nur im eigenen temporären Sprachkanal. Nur der Besitzer des Kanals darf das.
+- /gespraech-* gilt nur im Kanal, in dem das Gespräch gestartet wurde. Nach 30 Minuten ohne Nachricht endet es.
+- Befehle, die du nicht siehst, brauchen ein Recht. Wende dich an einen Serverbetreiber.

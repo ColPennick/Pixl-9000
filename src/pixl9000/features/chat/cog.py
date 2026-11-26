@@ -19,7 +19,9 @@ from pixl9000.domain.chat.rules import (
     build_payload,
     build_prompt,
     extract_answer,
+    guide_query,
     should_answer,
+    system_prompt_for,
 )
 from pixl9000.domain.common.text import split_message
 from pixl9000.domain.conversations.rules import (
@@ -82,15 +84,21 @@ class ChatCog(commands.Cog, name="Chat"):
                 await message.reply(random.choice(self.bot.text_resources.empty_prompt_replies))
             return
 
+        history = conversation_history(session) if session is not None else []
+
         payload = build_payload(
             model=settings.model,
-            system_prompt=self.bot.text_resources.system_prompt,
+            system_prompt=system_prompt_for(
+                guide_query(prompt, history),
+                self.bot.text_resources.system_prompt,
+                self.bot.text_resources.bot_guide,
+            ),
             prompt=prompt,
             temperature=settings.temperature,
             top_p=settings.top_p,
             max_tokens=settings.max_tokens,
             repeat_penalty=settings.repeat_penalty,
-            history=conversation_history(session) if session is not None else (),
+            history=history,
         )
 
         try:
