@@ -67,6 +67,11 @@ class UsertoolsCog(commands.Cog, name="Usertools"):
             interaction.user,
             footer="Pixl-9000 • Usertools",
         )
+        embed.add_field(
+            name="Optionen",
+            value=truncate(" | ".join(choices), limit=1024),
+            inline=False,
+        )
 
         await interaction.response.send_message(embed=embed)
 

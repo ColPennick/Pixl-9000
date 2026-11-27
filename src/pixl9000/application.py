@@ -107,6 +107,21 @@ class PixlBot(commands.Bot):
         log.info("Pixl-9000 wird beendet.")
         await super().close()
 
+    async def on_app_command_completion(
+        self,
+        interaction: discord.Interaction,
+        command: app_commands.Command | app_commands.ContextMenu,
+    ) -> None:
+        channel = getattr(interaction.channel, "name", None) or interaction.channel_id
+        options = dict(interaction.namespace)
+        log.info(
+            "Befehl /%s von %s in #%s: %s",
+            command.qualified_name,
+            interaction.user,
+            channel,
+            options or "ohne Optionen",
+        )
+
     async def _on_app_command_error(
         self,
         interaction: discord.Interaction,
@@ -154,13 +169,13 @@ def ensure_discord_server_id() -> None:
 
 
 def run() -> None:
-    setup_logging()
-
     try:
         ensure_discord_server_id()
         settings = load_settings()
     except (ConfigError, PersistenceError) as error:
         sys.exit(f"Konfigurationsfehler:\n{error}")
+
+    setup_logging(getattr(logging, settings.log_level))
 
     try:
         bot = PixlBot(settings)

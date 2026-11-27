@@ -173,6 +173,7 @@ Die Einstellungen stehen in `config.json` im Datenordner. Standardmäßig ist da
 | `repeat_penalty` | `1.1` | Bestraft Wiederholungen. Muss größer als 0 sein |
 | `request_timeout` | `180` | Zeitlimit für den LLM-Endpunkt in Sekunden |
 | `message_chunk_size` | `1900` | Maximale Zeichenzahl je Discord-Nachricht (1 bis 2000) |
+| `log_level` | `INFO` | Umfang der Terminal-Ausgabe. `INFO` zeigt Befehle, Serverlog-Einträge und Bot-Aktionen. `DEBUG` zeigt zusätzlich alle internen Meldungen der Bibliotheken. `WARNING` und `ERROR` zeigen nur Probleme |
 | `timezone` | `Europe/Berlin` | Zeitzone für Erinnerungen, Geburtstage und geplante Nachrichten (IANA-Name) |
 | `serverlog_channel_id` | – | Wird durch `/serverlog` gesetzt. Nicht manuell bearbeiten |
 

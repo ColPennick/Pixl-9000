@@ -63,3 +63,12 @@ async def send_serverlog(bot: PixlBot, guild: discord.Guild, embed: discord.Embe
         await channel.send(embed=embed, allowed_mentions=discord.AllowedMentions.none())
     except discord.HTTPException as error:
         log.warning("Serverlog konnte nicht gesendet werden: %s", error)
+        return
+
+    log.info("Serverlog: %s", _embed_summary(embed))
+
+
+def _embed_summary(embed: discord.Embed) -> str:
+    parts = [embed.title or "", embed.description or ""]
+    parts += [f"{field.name}: {field.value}" for field in embed.fields]
+    return " | ".join(part.replace("\n", " ") for part in parts if part)

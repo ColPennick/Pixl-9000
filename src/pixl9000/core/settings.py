@@ -15,6 +15,8 @@ ENV_FILE_NAME = ".env"
 TOKEN_KEY = "DISCORD_TOKEN"
 DEFAULT_TIMEZONE = "Europe/Berlin"
 REQUIRED_SETTINGS = ("discord_token", "lm_studio_url", "model")
+DEFAULT_LOG_LEVEL = "INFO"
+LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR")
 
 
 @dataclass(frozen=True)
@@ -32,6 +34,7 @@ class Settings:
     request_timeout: int
     message_chunk_size: int
     timezone_name: str = DEFAULT_TIMEZONE
+    log_level: str = DEFAULT_LOG_LEVEL
 
 
 def load_settings(data_dir: Path | None = None) -> Settings:
@@ -66,6 +69,7 @@ def load_settings(data_dir: Path | None = None) -> Settings:
         request_timeout=_int(config, "request_timeout", 180),
         message_chunk_size=_int(config, "message_chunk_size", 1900),
         timezone_name=str(config.get("timezone", DEFAULT_TIMEZONE)).strip() or DEFAULT_TIMEZONE,
+        log_level=str(config.get("log_level", DEFAULT_LOG_LEVEL)).strip().upper() or DEFAULT_LOG_LEVEL,
     )
 
     _validate(settings)
@@ -142,6 +146,8 @@ def _validate(settings: Settings) -> None:
         raise ConfigError("'request_timeout' muss größer als 0 sein.")
     if not 1 <= settings.message_chunk_size <= 2000:
         raise ConfigError("'message_chunk_size' muss zwischen 1 und 2000 liegen.")
+    if settings.log_level not in LOG_LEVELS:
+        raise ConfigError("'log_level' muss DEBUG, INFO, WARNING oder ERROR sein.")
     try:
         ZoneInfo(settings.timezone_name)
     except (ZoneInfoNotFoundError, ValueError) as error:
