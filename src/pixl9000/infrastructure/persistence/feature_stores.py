@@ -1,4 +1,4 @@
-"""Eigene JSON-Dateien je Feature; bestehende Dateien bleiben unberührt."""
+"""Feature-Dokumente in der SQLite-Datenbank."""
 
 from __future__ import annotations
 
@@ -8,7 +8,10 @@ from pathlib import Path
 from typing import Any
 
 from pixl9000.infrastructure.persistence.document_store import DocumentStore
-from pixl9000.infrastructure.persistence.repositories import JsonDocumentRepository
+from pixl9000.infrastructure.persistence.sqlite_store import (
+    SqliteDocumentRepository,
+    database_path,
+)
 
 
 def _defaults(values: dict[str, Any]) -> Callable[[], dict[str, Any]]:
@@ -35,9 +38,9 @@ def _normalize(defaults: Callable[[], dict[str, Any]]) -> Callable[[dict[str, An
     return apply
 
 
-def _repository(data_dir: Path, filename: str, values: dict[str, Any]) -> JsonDocumentRepository:
+def _repository(data_dir: Path, filename: str, values: dict[str, Any]) -> SqliteDocumentRepository:
     defaults = _defaults(values)
-    return JsonDocumentRepository(data_dir / filename, defaults, _normalize(defaults))
+    return SqliteDocumentRepository(database_path(data_dir), filename, defaults, _normalize(defaults))
 
 
 @dataclass(frozen=True)

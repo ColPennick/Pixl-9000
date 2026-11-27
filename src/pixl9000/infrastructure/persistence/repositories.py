@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import logging
 import shutil
-from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from pixl9000.core.errors import PersistenceError
-from pixl9000.infrastructure.persistence.json_store import read_json, write_json_atomic
+from pixl9000.infrastructure.persistence.sqlite_store import (
+    SqliteDocumentRepository,
+    database_path,
+)
 
 log = logging.getLogger("pixl9000")
 
@@ -58,42 +60,19 @@ def normalize_bot_data(data: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
-class JsonDocumentRepository:
-    """Kapselt eine JSON-Datei; laden erzeugt keine Datei, speichern ist atomar."""
-
-    def __init__(
-        self,
-        path: Path,
-        defaults: Callable[[], dict[str, Any]],
-        normalize: Callable[[dict[str, Any]], dict[str, Any]],
-    ) -> None:
-        self.path = path
-        self._defaults = defaults
-        self._normalize = normalize
-
-    def load(self) -> dict[str, Any]:
-        data = read_json(self.path, self._defaults())
-
-        if not isinstance(data, dict):
-            data = self._defaults()
-
-        return self._normalize(data)
-
-    def save(self, data: dict[str, Any]) -> None:
-        write_json_atomic(self.path, data)
-
-
-def moderation_repository(data_dir: Path) -> JsonDocumentRepository:
-    return JsonDocumentRepository(
-        data_dir / "moderation_data.json",
+def moderation_repository(data_dir: Path) -> SqliteDocumentRepository:
+    return SqliteDocumentRepository(
+        database_path(data_dir),
+        "moderation_data.json",
         moderation_defaults,
         normalize_moderation,
     )
 
 
-def bot_data_repository(data_dir: Path) -> JsonDocumentRepository:
-    return JsonDocumentRepository(
-        data_dir / "bot_data.json",
+def bot_data_repository(data_dir: Path) -> SqliteDocumentRepository:
+    return SqliteDocumentRepository(
+        database_path(data_dir),
+        "bot_data.json",
         bot_data_defaults,
         normalize_bot_data,
     )

@@ -481,34 +481,24 @@ Der Online-Zähler berücksichtigt keine Bots. Gezählt werden nur menschliche M
 
 ## Datenhaltung und Datenschutz
 
-Pixl-9000 speichert seine Daten lokal im Datenordner als JSON-Dateien. Die Datendateien entstehen bei der ersten Nutzung automatisch und müssen nicht von Hand angelegt werden. Schreibvorgänge erfolgen atomar, damit eine Datei bei einem Absturz nicht beschädigt wird. Vor bestimmten Änderungen, etwa an `config.json`, legt der Bot eine Sicherungskopie `*.backup-<Zeitstempel>.json` an.
+Pixl-9000 speichert seine Bot-Daten lokal in der SQLite-Datenbank `pixl9000.db` im Datenordner. Die Datenbank entsteht bei der ersten Nutzung automatisch. Jedes Dokument ist dort als eine Zeile mit JSON-Inhalt abgelegt. Schreibvorgänge laufen in Transaktionen, damit ein Absturz keine halb geschriebenen Daten hinterlässt.
 
-Die Datendateien und die `.env` mit dem Token gehören nicht ins Repository. Die `.gitignore` des Projekts schließt sie aus. Die `config.json` ist dagegen im Repository enthalten, ohne Token.
+Beim ersten Start übernimmt der Bot vorhandene `*_data.json`-Dateien automatisch in die Datenbank, sofern dort noch kein Eintrag existiert. Die JSON-Dateien bleiben dabei unverändert liegen. Nach der Übernahme werden sie nicht mehr gelesen. Änderungen an ihnen wirken sich also nicht mehr aus. Vor bestimmten Änderungen, etwa an `config.json`, legt der Bot weiterhin eine Sicherungskopie `*.backup-<Zeitstempel>.json` an.
+
+Die Datenbank, die Datendateien und die `.env` mit dem Token gehören nicht ins Repository. Die `.gitignore` des Projekts schließt sie aus. Die `config.json` ist dagegen im Repository enthalten, ohne Token. Textdateien wie `offline_replies.txt` bleiben normale Dateien.
 
 | Datei | Inhalt |
 |---|---|
 | `config.json` | Einstellungen. `/serverlog` ergänzt `serverlog_channel_id` |
-| `moderation_data.json` | Moderationsfälle, Verwarnungen, temporäre Bans |
-| `bot_data.json` | Erinnerungen und weitere Bot-Daten |
-| `conversations_data.json` | Verläufe des Gesprächsmodus |
-| `birthdays_data.json` | Geburtstage |
-| `tickets_data.json` | Tickets und Support-Rollen |
-| `giveaways_data.json` | Verlosungen |
-| `polls_data.json` | Umfragen |
-| `suggestions_data.json` | Vorschläge und Abstimmungen |
-| `starboard_data.json` | Starboard-Einstellungen und -Einträge |
-| `scheduled_messages_data.json` | Geplante Nachrichten |
-| `role_menus_data.json` | Rollenmenüs |
-| `temp_voice_data.json` | Temporäre Sprachkanäle |
-| `autoclean_data.json` | Auto-Clean-Regeln |
-| `statistics_data.json` | Statistik-Kanäle |
+| `pixl9000.db` | Alle Bot-Daten (SQLite), darin je Dokument ein Eintrag wie `moderation_data.json`, `bot_data.json`, `polls_data.json` |
+| `*_data.json` | Ursprüngliche Datendateien. Werden beim ersten Start übernommen und danach als Sicherung behalten |
 
 ### Datenschutz
 
 - KI-Anfragen werden ausschließlich an den konfigurierten LM-Studio-Endpunkt gesendet. Es gibt keine Anbindung an externe KI-Dienste.
 - Nutzereingaben werden nicht zum Training eines Modells verwendet.
 - Gesprächsverläufe sind auf 12 Nachrichten und rund 3000 Tokens begrenzt und werden nach 30 Minuten Inaktivität entfernt.
-- Moderationsdaten, Geburtstage, Erinnerungen und weitere Einträge bleiben bis zur Löschung gespeichert. Wo vorhanden, lassen sie sich über Befehle entfernen (z. B. `/geburtstag-entfernen`, `/reminder-delete`, `/geplant-loeschen`). Andere Daten löschst du direkt aus den JSON-Dateien, nachdem der Bot beendet wurde.
+- Moderationsdaten, Geburtstage, Erinnerungen und weitere Einträge bleiben bis zur Löschung gespeichert. Wo vorhanden, lassen sie sich über Befehle entfernen (z. B. `/geburtstag-entfernen`, `/reminder-delete`, `/geplant-loeschen`). Andere Daten löschst du direkt aus der Datenbank `pixl9000.db`, nachdem der Bot beendet wurde, z. B. mit DB Browser for SQLite.
 - Discord verarbeitet Nachrichten im Rahmen seiner eigenen Dienste und Bedingungen.
 - Wer den Bot betreibt, ist für eine datenschutzkonforme Nutzung auf dem eigenen Server verantwortlich, z. B. nach der DSGVO. Mitglieder sollten darüber informiert werden, welche Daten gespeichert werden.
 
@@ -565,6 +555,7 @@ __pycache__/
 *.pyc
 .env
 *_data.json
+*.db
 *.backup-*.json
 dist/
 build/

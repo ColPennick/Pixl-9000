@@ -33,6 +33,7 @@ from pixl9000.infrastructure.persistence.repositories import (
     load_text_resources,
     moderation_repository,
 )
+from pixl9000.infrastructure.persistence.sqlite_store import import_json_documents
 
 log = logging.getLogger("pixl9000")
 
@@ -178,6 +179,7 @@ def run() -> None:
     setup_logging(getattr(logging, settings.log_level))
 
     try:
+        import_json_documents(settings.data_dir)
         bot = PixlBot(settings)
     except (ConfigError, PersistenceError) as error:
         sys.exit(f"Daten oder Textdateien konnten nicht geladen werden:\n{error}")
