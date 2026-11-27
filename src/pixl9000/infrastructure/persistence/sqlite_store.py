@@ -91,7 +91,11 @@ def write_document(path: Path, name: str, data: dict[str, Any]) -> None:
 
 
 def import_json_documents(data_dir: Path) -> None:
-    """Übernimmt vorhandene *_data.json-Dateien, sofern die Datenbank dafür noch keinen Eintrag hat."""
+    """Übernimmt vorhandene *_data.json-Dateien, sofern die Datenbank dafür noch keinen Eintrag hat.
+    
+    ToDo/ Prüfung auf feature: Implementiere selektives speichern und importieren einzelner
+    Speicherkategorien mittels JSON-Dateien in die Datenbank oder entferne JSON Legacay handling.
+    """
     path = database_path(data_dir)
 
     for json_file in sorted(data_dir.glob("*_data.json")):
