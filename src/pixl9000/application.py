@@ -113,7 +113,7 @@ class PixlBot(commands.Bot):
         command: app_commands.Command | app_commands.ContextMenu,
     ) -> None:
         channel = getattr(interaction.channel, "name", None) or interaction.channel_id
-        options = dict(interaction.namespace)
+        options = dict(vars(interaction.namespace))
         log.info(
             "Befehl /%s von %s in #%s: %s",
             command.qualified_name,
