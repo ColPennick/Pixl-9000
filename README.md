@@ -198,7 +198,7 @@ Textdateien im Datenordner:
 
 Fehlt eine Textdatei, legt der Bot sie aus den Standardwerten der EXE neu an. Ist sie leer, verwendet er den Standardtext. Der Start bricht deswegen nicht ab.
 
-Die Bedienungsanleitung für Benutzer liegt als eigenständige Seite unter `docs/bedienungsanleitung.html`. Sie enthält eine Suche und kann direkt im Browser geöffnet werden.
+Die Bedienungsanleitung für Benutzer liegt als eigenständige Seite unter `docs/Pixl9k.html`. Sie enthält eine Suche und kann direkt im Browser geöffnet werden.
 
 ### 7. Starten
 
