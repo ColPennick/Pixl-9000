@@ -16,6 +16,7 @@ from pixl9000.core.paths import base_dir, bundled_dir
 from pixl9000.core.settings import CONFIG_FILE_NAME, Settings, load_settings
 from pixl9000.core.time import utc_now
 from pixl9000.infrastructure.discord.internal_actions import InternalActionTracker
+from pixl9000.infrastructure.discord.presence import AiPresence
 from pixl9000.infrastructure.discord.responses import respond
 from pixl9000.infrastructure.persistence.config_file import (
     read_config_value,
@@ -83,6 +84,7 @@ class PixlBot(commands.Bot):
         self.stores: FeatureStores = load_feature_stores(settings.data_dir)
         self.text_resources: TextResources = load_text_resources(settings.data_dir, bundled_dir())
         self.internal_actions = InternalActionTracker()
+        self.ai_presence = AiPresence(self)
         self.bulk_delete_message_ids: set[int] = set()
         self.tree.error(self._on_app_command_error)
 

@@ -34,3 +34,18 @@ async def request_completion(
             raise LlmHttpError(response.status, body[:ERROR_BODY_LIMIT])
 
         return await response.json()
+
+
+async def fetch_models(url: str, timeout_seconds: float) -> dict[str, Any]:
+    """Modellliste der aktuellen REST-API (GET /api/v1/models)."""
+    timeout = aiohttp.ClientTimeout(total=timeout_seconds)
+
+    async with (
+        aiohttp.ClientSession(timeout=timeout) as session,
+        session.get(url) as response,
+    ):
+        if response.status != 200:
+            body = await response.text()
+            raise LlmHttpError(response.status, body[:ERROR_BODY_LIMIT])
+
+        return await response.json()

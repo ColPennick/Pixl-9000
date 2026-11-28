@@ -102,7 +102,7 @@ class ChatCog(commands.Cog, name="Chat"):
         )
 
         try:
-            async with message.channel.typing():
+            async with message.channel.typing(), self.bot.ai_presence.request():
                 result = await request_completion(
                     settings.lm_studio_url,
                     payload,
