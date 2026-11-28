@@ -8,5 +8,7 @@ Microsoft Copilot Übertragungstext.txt
 *.pyc
 .env
 .pytest_cache/
+.ruff_cache/
+.vscode/
 *.egg-info/
 *.backup-*.json
