@@ -590,5 +590,3 @@ src/pixl9000/
 Pixl-9000 ist ein unabhängiges Projekt und steht in keiner offiziellen Verbindung zu Discord oder LM Studio.
 
 Die Antworten werden automatisch durch ein Sprachmodell erzeugt. Sie können falsch, unvollständig oder ungeeignet sein und sollten bei wichtigen Themen überprüft werden.
-
-Fragen und Feedback: **PinkPixl@outlook.com**
