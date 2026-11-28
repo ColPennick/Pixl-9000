@@ -28,7 +28,7 @@ if TYPE_CHECKING:
 
 FOOTER = "Pixl-9000 • Starboard"
 DEFAULT_THRESHOLD = 3
-DEFAULT_EMOJI = "⭐"
+DEFAULT_EMOJI = "⭐"#ToDo: Statt explizitem Emoji Gesamtemojis zählen und/oder mehrere Emojis unterstützen?
 REACTOR_LIMIT = 500
 
 log = logging.getLogger("pixl9000.starboard")
